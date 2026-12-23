@@ -1,6 +1,7 @@
 /*
- * app.js (первая рабочая версия) — рисует градиент и растр
- * с фиксированным шагом сетки 16 px.
+ * app.js (итоговая версия) — рисует градиент и растр.
+ * Собственная доработка: ползунок «Шаг сетки» (8–32 px), который
+ * перестраивает растр, обновляет счётчики и контрольную таблицу.
  */
 (function () {
   'use strict';
@@ -8,7 +9,10 @@
   const H = window.Halftone;
   const W = H.SOURCE_WIDTH;
   const HEIGHT = H.SOURCE_HEIGHT;
-  const STEP = 16; // фиксированный шаг сетки
+  const STEP_MIN = 8;
+  const STEP_MAX = 32;
+  const STEP_DEFAULT = 16;
+  const STEP_QUANTUM = 2;
 
   const INK = '#141414';
   const PAPER = '#fffdf8';
@@ -17,6 +21,8 @@
   const rasterCanvas = document.getElementById('raster');
   const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
   const rasterCtx = rasterCanvas.getContext('2d');
+  const slider = document.getElementById('step');
+  const stepValue = document.getElementById('stepValue');
   const stats = document.getElementById('stats');
   const tableBody = document.querySelector('#checkTable tbody');
 
@@ -30,10 +36,25 @@
     sourceCtx.fillRect(0, 0, W, HEIGHT);
   }
 
+  // Шаг из ползунка; при первом запуске его можно задать в адресе: ?step=24
+  function initialStep() {
+    const requested = Number(new URLSearchParams(location.search).get('step'));
+    if (!Number.isFinite(requested) || requested <= 0) return STEP_DEFAULT;
+    const clamped = H.clamp(requested, STEP_MIN, STEP_MAX);
+    return Math.round(clamped / STEP_QUANTUM) * STEP_QUANTUM;
+  }
+
+  function currentStep() {
+    return Number(slider.value);
+  }
+
   // 2. Растр: читаем пиксели источника и рисуем круги на втором холсте.
   function render() {
+    const step = currentStep();
+    stepValue.textContent = String(step);
+
     const imageData = sourceCtx.getImageData(0, 0, W, HEIGHT).data;
-    const result = H.buildHalftone(imageData, W, HEIGHT, STEP);
+    const result = H.buildHalftone(imageData, W, HEIGHT, step);
 
     rasterCtx.fillStyle = PAPER;
     rasterCtx.fillRect(0, 0, W, HEIGHT);
@@ -50,7 +71,7 @@
       '</b> · белых пропущено <b>' + result.skipped + '</b>';
 
     renderCheck(imageData, result.layout);
-    window.__halftone = { step: STEP, result };
+    window.__halftone = { step, result };
   }
 
   // 3. Контрольная таблица: четыре ячейки среднего ряда.
@@ -81,7 +102,11 @@
     }
   }
 
-  // 4. Запуск после загрузки страницы.
+  // 4. Доработка: ползунок перестраивает растр при каждом перемещении.
+  slider.addEventListener('input', render);
+
+  // 5. Запуск после загрузки страницы.
+  slider.value = String(initialStep());
   drawSource();
   render();
 })();

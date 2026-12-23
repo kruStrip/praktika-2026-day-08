@@ -19,7 +19,14 @@
 
     <main>
       <section class="controls" aria-label="Параметры растра">
-        <p class="control-label">Шаг сетки: <output>16 px</output> — фиксирован</p>
+        <div class="control">
+          <label class="control-label" for="step">Шаг сетки: <output id="stepValue" for="step">16</output> px</label>
+          <input id="step" type="range" min="8" max="32" step="2" value="16">
+          <div class="range-scale" aria-hidden="true">
+            <span>8 px — мелко</span>
+            <span>32 px — крупно</span>
+          </div>
+        </div>
         <p class="stats" id="stats" aria-live="polite"></p>
       </section>
 
@@ -69,13 +76,13 @@
           <li><b>Круг.</b> Яркость = <code>0.299R + 0.587G + 0.114B</code>, тёмность = <code>1 − яркость / 255</code>,
             радиус = <code>(шаг / 2) × √тёмность</code>. Белые ячейки пропускаются.</li>
           <li><b>Отрисовка.</b> <code>arc(cx, cy, radius, 0, 2π)</code> и <code>fill()</code> на втором холсте;
-            таблица ниже показывает, как из RGBA получается радиус.</li>
+            таблица выше показывает, как из RGBA получается радиус.</li>
         </ol>
       </section>
     </main>
 
     <footer>
-      <span>Canvas API · Полиграфический растр · учебный проект</span>
+      <span>Canvas API · Полиграфический растр · учебный проект · <a href="before/">версия до доработки</a></span>
       <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData" target="_blank" rel="noopener">MDN: getImageData() ↗</a>
     </footer>
   </div>
